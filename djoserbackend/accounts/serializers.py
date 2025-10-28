@@ -4,7 +4,7 @@ from django.contrib.auth.password_validation import validate_password
 from rest_framework.settings import api_settings
 from .models import CustomUser
 
-class CustomUserSerializer(serializers.ModelSerializers):
+class CustomUserSerializer(serializers.ModelSerializer):
     birthday = serializers.DateField(format="%y-%m-%d")
 
     class Meta:
