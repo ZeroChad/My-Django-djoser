@@ -12,18 +12,62 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from pathlib import Path
 from datetime import timedelta
+from dotenv import load_dotenv, find_dotenv
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 
+load_dotenv(find_dotenv())
+
+def get_secret(secret_name):
+    secret_value = os.getenv(secret_name)
+
+    if secret_value is None:
+        raise ValueError(f"Secret {secret_name} not found")
+    else:
+        #Parse Boolean values
+        if secret_value == "True":
+            secret_value = True
+        elif secret_value == "False":
+            secret_value = False
+        return secret_value
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-51*e%blh)v04@0ahz^qulm#w6r9z+cqa=q)g$g1zsvp0ql&u&2"
+SECRET_KEY = get_secret("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = get_secret("DEBUG")
+
+#URL Prefixes
+USE_HTTPS = get_secret("USE_HTTPS")
+USE_SCHEME = "https" if USE_HTTPS else "http"
+#Building Backend URL
+BACKEND_ADDRESS = get_secret("BACKEND_ADDRESS")
+BACKEND_PORT = get_secret("BACKEND_PORT")
+#Building Frontend URL
+FRONTEND_ADDRESS = get_secret("FRONTEND_ADDRESS")
+FRONTEND_PORT = get_secret("FRONTEND_PORT")
+#Full URLs
+BACKEND_URL = f"{USE_SCHEME}://{BACKEND_ADDRESS}"
+FRONTEND_URL = f"{USE_SCHEME}://{FRONTEND_ADDRESS}"
+#for Emails
+DOMAIN = f"{FRONTEND_ADDRESS}:{FRONTEND_PORT}/#"
+
+if not USE_HTTPS:
+    BACKEND_URL += f":{BACKEND_PORT}"
+    FRONTEND_URL += f":{FRONTEND_PORT}"
+
+ALLOWED_HOSTS = ["*"]
+CSRF_TRUSTED_ORIGINS = [
+    FRONTEND_URL,
+    BACKEND_URL,
+    # You can also set up https://*.name.xyz for wildcards here
+]
+
 
 ALLOWED_HOSTS = []
 
@@ -67,6 +111,12 @@ REST_FRAMEWORK = {
         "user": "1440/min",
     },
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": get_secret("PROJECT_NAME"),
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
 }
 
 SIMPLE_JWT = {
@@ -152,7 +202,15 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-MEDIA_URL = f"{BACKEND_URL}api/v1/media/"
+EMAIL_HOST = get_secret("EMAIL_HOST")
+EMAIL_PORT = get_secret("EMAIL_PORT")
+EMAIL_HOST_USER = get_secret("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = get_secret("EMAIL_HOST_PASSWORD")
+EMAIL_USE_TLS = get_secret("EMAIL_USE_TLS")
+EMAIL_ADDRESS = get_secret("EMAIL_ADDRESS")
+DEFAULT_AUTO_FIELD = "accounts.CustomUser"
+
+MEDIA_URL = f"{BACKEND_URL}/api/v1/media/"
 MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 
 
@@ -161,7 +219,7 @@ MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 
 LANGUAGE_CODE = "en-us"
 
-TIME_ZONE = "UTC"
+TIME_ZONE = get_secret("TIME_ZONE")
 
 USE_I18N = True
 
