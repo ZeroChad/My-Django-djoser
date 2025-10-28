@@ -1,7 +1,8 @@
 from django.db import models
-
+from django.contrib.auth.models import AbstractUser
+from django.utils.timezone import now, localdate
 # Create your models here.
-class CustomUser(models.Model):
+class CustomUser(AbstractUser):
     email = models.EmailField(unique=True)
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = []
@@ -14,3 +15,36 @@ Role_CHOICES = (
 )
 
 role = models.CharField(max_length=20, choices=Role_CHOICES, default='user')
+
+date_joined = models.DateTimeField(default=now, editable=False)
+
+SEX_CHOICES = (
+    ("male", "Male"),
+    ("Female', 'Female"),
+    ("other", "Other"),
+)
+
+sex = models.CharField(max_length=10, choices=SEX_CHOICES, blank=False, null=False)
+birthday = models.DateField(null=False)
+
+@property
+def age(self):
+        date_now = localdate(now())
+        age = (
+            date_now.year
+            - self.birthday.year
+            - (
+                (date_now.month, date_now.day)
+                < (self.birthday.month, self.birthday.day)
+            )
+        )
+        return age
+
+@property
+def full_name(self):
+    return f"{self.first_name} {self.last_name}"
+
+def save(self, *args, **kwargs):
+    self.email = self.email.lower()
+    super().save(*args, **kwargs)
+
