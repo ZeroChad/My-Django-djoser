@@ -90,7 +90,7 @@ INSTALLED_APPS = [
     "drf_spectacular",
 
     #Local Apps
-    "accounts",
+    "accounts.apps.AccountsConfig",
 ]
 
 AUTH_USER_MODEL = "accounts.CustomUser"
